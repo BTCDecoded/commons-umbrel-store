@@ -1,0 +1,112 @@
+{
+  "name": "commons-node-view-on-umbrel",
+  "grid": {
+    "w": 330,
+    "h": 130
+  },
+  "padding": 28,
+  "nodes": [
+    {
+      "id": "app",
+      "type": "group",
+      "title": "Umbrel app",
+      "members": [
+        "web",
+        "node",
+        "agent",
+        "data"
+      ]
+    },
+    {
+      "id": "browser",
+      "title": "Browser",
+      "icon": "laptop",
+      "col": 0,
+      "row": -0.8
+    },
+    {
+      "id": "net",
+      "title": "Bitcoin network",
+      "icon": "bitcoin",
+      "col": 2,
+      "row": -0.8
+    },
+    {
+      "id": "web",
+      "title": "web container",
+      "text2": "the console\nsame image: blvm-ui",
+      "icon": "globe",
+      "color": "orange",
+      "fill": "tinted",
+      "col": 0,
+      "row": 1.7
+    },
+    {
+      "id": "node",
+      "title": "Node program",
+      "text2": "not in the image",
+      "icon": "server",
+      "col": 2,
+      "row": 3.1
+    },
+    {
+      "id": "agent",
+      "title": "agent container",
+      "text2": "runs the node\nsame image: blvm-ui",
+      "col": 2,
+      "row": 1.7
+    },
+    {
+      "id": "data",
+      "type": "database",
+      "title": "Shared data folder",
+      "text2": "${APP_DATA_DIR}/data\nmounted as /data",
+      "mono": true,
+      "col": 1,
+      "row": 1.7
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "web",
+      "label": "Umbrel's login",
+      "label2": "port 3849",
+      "labelAt": 0.3
+    },
+    {
+      "from": "web",
+      "to": "node",
+      "label": "downloads",
+      "label2": "official release on\nGitHub, into /data/bin",
+      "labelAt": 0.62
+    },
+    {
+      "from": "agent",
+      "to": "node",
+      "label": "runs",
+      "labelAt": 0.5
+    },
+    {
+      "from": "agent",
+      "to": "net",
+      "label": "publishes\nfive P2P ports",
+      "label2": "8334, 18333, 48333,\n38333, 18444",
+      "labelAt": 0.65
+    },
+    {
+      "from": "web",
+      "to": "data",
+      "heads": "none",
+      "label": "/data",
+      "route": "straight"
+    },
+    {
+      "from": "agent",
+      "to": "data",
+      "heads": "none",
+      "label": "/data",
+      "route": "straight"
+    }
+  ]
+}
