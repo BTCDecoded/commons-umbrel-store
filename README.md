@@ -19,12 +19,14 @@ A community app store for [umbrelOS](https://umbrel.com) with apps from [Bitcoin
 
 One app, two containers started from the same image (`ghcr.io/btcdecoded/blvm-ui`), sharing one data folder:
 
-```
-Umbrel app  btc-commons-node-view
-├─ web    the console (setup walkthrough, status, settings, logs)         port 3849 behind Umbrel's login
-└─ agent  runs the node: starts, stops, switches networks                publishes the five P2P ports
-        shared:  ${APP_DATA_DIR}/data  ->  /data
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/commons-node-view-on-umbrel-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/diagrams/commons-node-view-on-umbrel-light.png">
+  <img alt="Diagram: inside the Umbrel app, a web container (the console) and an agent container (runs the node), both from the blvm-ui image, share one data folder, ${APP_DATA_DIR}/data, mounted as /data. A browser reaches the web container through Umbrel's login on port 3849. The web container downloads the official node release from GitHub into /data/bin. The agent container runs the node program, which is not in the image, and publishes five P2P ports (8334, 18333, 48333, 38333, 18444) to the Bitcoin network." src="assets/diagrams/commons-node-view-on-umbrel-dark.png" width="980">
+</picture>
+
+- `web`: the console (setup walkthrough, status, settings, logs), on port 3849 behind Umbrel's login
+- `agent`: runs the node: starts, stops, switches networks, and publishes the five P2P ports
 
 - The **node program is not in the image.** When you pick a network in the setup, the console (the web container)
   downloads the official `blvm` release for your CPU (Linux x86_64 or aarch64) from `github.com/BTCDecoded/blvm`, checks
