@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Commons Node
-version: "0.2.6"
+version: "0.2.7"
 tagline: Set up and run a Bitcoin Commons node from one page
 icon: https://raw.githubusercontent.com/BTCDecoded/commons-umbrel-store/main/assets/btc-commons-node-view/icon.svg
 description: >-
@@ -25,7 +25,7 @@ description: >-
   - Switch to another network any time. The node stops cleanly, every network keeps its own data, and switching
   back picks up where it stopped.
 
-  - New node releases are installed from the same page, when you decide. Add-on modules will follow.
+  - New node releases are installed from the same page, when you decide. Optional add-on modules can be installed from Settings.
 
 
   The home page shows sync progress, your height against the network, and a globe with your peers. Other pages
@@ -39,7 +39,9 @@ description: >-
 
   - Network ports: Mainnet uses port 8334, not the usual 8333, because Umbrel's Bitcoin Node holds 8333. Both apps can
   run at the same time. The test networks use their standard ports (Testnet3 18333, Testnet4 48333, Signet 38333,
-  Regtest 18444). To accept incoming peers, forward your network's port on your router to your Umbrel.
+  Regtest 18444). Docker publishes all five of those ports on every install. Each one has to be free or the app
+  will not start, whichever network you pick. To accept incoming peers, forward your network's port on your router
+  to your Umbrel.
 
   - The old Commons UI app uses the same web port (3849). If you have it installed, uninstall it before you install
   this one.
@@ -50,6 +52,13 @@ description: >-
   Commons Node never touches your wallet or funds. Peer locations are country-level and looked up offline on
   your Umbrel. IP Geolocation by DB-IP (https://db-ip.com), licensed under CC BY 4.0.
 releaseNotes: >-
+  Backups skip each network's chain data. Settings, the installed node program, and logs are still included.
+
+
+  All five peer ports (8334, 18333, 48333, 38333, and 18444) are opened on every install. Each one has to be free
+  or the app will not start, even if you only use one network.
+
+
   Renamed from Commons Node View to Commons Node (your existing app id, settings, and chain data stay intact).
 
 
@@ -73,6 +82,16 @@ gallery:
   - https://raw.githubusercontent.com/BTCDecoded/commons-umbrel-store/main/assets/btc-commons-node-view/3.jpg
   - https://raw.githubusercontent.com/BTCDecoded/commons-umbrel-store/main/assets/btc-commons-node-view/4.jpg
   - https://raw.githubusercontent.com/BTCDecoded/commons-umbrel-store/main/assets/btc-commons-node-view/5.jpg
+backupIgnore:
+  # The node is started with --data-dir ./data and its working directory is
+  # networks/<id>, so chain files live under data/networks/<id>/data: heed3,
+  # ibd_engine, flat block files, and banlist.dat. console.json, bin/installed.json,
+  # blvm.toml, and logs stay outside these paths.
+  - data/networks/mainnet/data
+  - data/networks/testnet4/data
+  - data/networks/testnet/data
+  - data/networks/signet/data
+  - data/networks/regtest/data
 path: ""
 defaultUsername: ""
 defaultPassword: ""
