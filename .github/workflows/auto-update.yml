@@ -70,9 +70,17 @@ jobs:
 
           echo "Current: version=${CUR_VER} digest=${CUR_DIGEST}"
           echo "Latest:  version=${VER} digest=${DIGEST}"
-          echo "version=${VER}" >> "${GITHUB_OUTPUT}"
           echo "digest=${DIGEST}" >> "${GITHUB_OUTPUT}"
-          if [ "${VER}" = "${CUR_VER}" ] && [ "${DIGEST}" = "${CUR_DIGEST}" ]; then
+          echo "image_tag=${VER}" >> "${GITHUB_OUTPUT}"
+          CUR_TAG="$(sed -nE 's/^ *image: ghcr\.io\/btcdecoded\/blvm-ui:([^@]+).*/\1/p' btc-commons-node-view/docker-compose.yml | head -n 1)"
+          NEWEST="$(printf '%s\n%s\n' "${CUR_VER}" "${VER}" | sort -V | tail -n 1)"
+          WANT_STORE="${VER}"
+          if [ "${NEWEST}" = "${CUR_VER}" ] && [ "${VER}" != "${CUR_VER}" ]; then
+            echo "Store version ${CUR_VER} is ahead of blvm-ui ${VER}; keeping the store version."
+            WANT_STORE="${CUR_VER}"
+          fi
+          echo "version=${WANT_STORE}" >> "${GITHUB_OUTPUT}"
+          if [ "${WANT_STORE}" = "${CUR_VER}" ] && [ "${VER}" = "${CUR_TAG}" ] && [ "${DIGEST}" = "${CUR_DIGEST}" ]; then
             echo "Already up to date."
             echo "changed=false" >> "${GITHUB_OUTPUT}"
           else
@@ -83,11 +91,12 @@ jobs:
         if: steps.resolve.outputs.changed == 'true'
         env:
           VER: ${{ steps.resolve.outputs.version }}
+          IMAGE_TAG: ${{ steps.resolve.outputs.image_tag }}
           DIGEST: ${{ steps.resolve.outputs.digest }}
         run: |
           set -euo pipefail
           sed -i -E "s/^version:[[:space:]]*\"?[^\" ]+\"?/version: \"${VER}\"/" btc-commons-node-view/umbrel-app.yml
-          DIGEST="${DIGEST}" bash scripts/pin-digest.sh "${VER}"
+          DIGEST="${DIGEST}" bash scripts/pin-digest.sh "${IMAGE_TAG}"
           git diff --stat
 
       - name: Open (and auto-merge if allowed) update PR
@@ -95,10 +104,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           VER: ${{ steps.resolve.outputs.version }}
+          IMAGE_TAG: ${{ steps.resolve.outputs.image_tag }}
           DIGEST: ${{ steps.resolve.outputs.digest }}
         run: |
           set -euo pipefail
-          BRANCH="auto/blvm-ui-${VER}"
+          BRANCH="auto/blvm-ui-${IMAGE_TAG}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "${BRANCH}"
@@ -108,7 +118,7 @@ jobs:
 
           EXISTING="$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')"
           if [ -z "${EXISTING}" ]; then
-            BODY="$(printf 'Automated update from [BTCDecoded/blvm-ui v%s](https://github.com/BTCDecoded/blvm-ui/releases/tag/v%s).\n\n- `btc-commons-node-view/umbrel-app.yml`: `version: "%s"`\n- `btc-commons-node-view/docker-compose.yml`: `ghcr.io/btcdecoded/blvm-ui:%s@%s`' "${VER}" "${VER}" "${VER}" "${VER}" "${DIGEST}")"
+            BODY="$(printf 'Automated update from [BTCDecoded/blvm-ui v%s](https://github.com/BTCDecoded/blvm-ui/releases/tag/v%s).\n\n- `btc-commons-node-view/umbrel-app.yml`: `version: "%s"`\n- `btc-commons-node-view/docker-compose.yml`: `ghcr.io/btcdecoded/blvm-ui:%s@%s`' "${IMAGE_TAG}" "${IMAGE_TAG}" "${VER}" "${IMAGE_TAG}" "${DIGEST}")"
             PR_URL="$(gh pr create \
               --base main \
               --head "${BRANCH}" \

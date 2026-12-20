@@ -25,7 +25,7 @@ description: >-
   - Switch to another network any time. The node stops cleanly, every network keeps its own data, and switching
   back picks up where it stopped.
 
-  - New node releases are installed from the same page, when you decide. Add-on modules will follow.
+  - New node releases are installed from the same page, when you decide. Optional add-on modules can be installed from Settings.
 
 
   The home page shows sync progress, your height against the network, and a globe with your peers. Other pages
@@ -52,7 +52,7 @@ description: >-
   Commons Node never touches your wallet or funds. Peer locations are country-level and looked up offline on
   your Umbrel. IP Geolocation by DB-IP (https://db-ip.com), licensed under CC BY 4.0.
 releaseNotes: >-
-  Backups skip each network's chain database. Settings, the installed node program, and logs are still included.
+  Backups skip each network's chain data. Settings, the installed node program, and logs are still included.
 
 
   All five peer ports (8334, 18333, 48333, 38333, and 18444) are opened on every install. Each one has to be free
@@ -83,15 +83,15 @@ gallery:
   - https://raw.githubusercontent.com/BTCDecoded/commons-umbrel-store/main/assets/btc-commons-node-view/4.jpg
   - https://raw.githubusercontent.com/BTCDecoded/commons-umbrel-store/main/assets/btc-commons-node-view/5.jpg
 backupIgnore:
-  # Blocks, the UTXO set, and indexes are LMDB trees in heed3/data.mdb. The node is
-  # started with --data-dir ./data and its working directory is networks/<id>, so the
-  # file is data/networks/<id>/data/heed3/data.mdb. console.json and bin/installed.json
-  # are outside these paths.
-  - data/networks/mainnet/data/heed3
-  - data/networks/testnet4/data/heed3
-  - data/networks/testnet/data/heed3
-  - data/networks/signet/data/heed3
-  - data/networks/regtest/data/heed3
+  # The node is started with --data-dir ./data and its working directory is
+  # networks/<id>, so chain files live under data/networks/<id>/data: heed3,
+  # ibd_engine, flat block files, and banlist.dat. console.json, bin/installed.json,
+  # blvm.toml, and logs stay outside these paths.
+  - data/networks/mainnet/data
+  - data/networks/testnet4/data
+  - data/networks/testnet/data
+  - data/networks/signet/data
+  - data/networks/regtest/data
 path: ""
 defaultUsername: ""
 defaultPassword: ""
