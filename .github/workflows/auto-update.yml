@@ -106,14 +106,12 @@ jobs:
 
           EXISTING="$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')"
           if [ -z "${EXISTING}" ]; then
+            BODY="$(printf 'Automated update from [BTCDecoded/blvm-ui v%s](https://github.com/BTCDecoded/blvm-ui/releases/tag/v%s).\n\n- `btc-commons-node-view/umbrel-app.yml`: `version: "%s"`\n- `btc-commons-node-view/docker-compose.yml`: `ghcr.io/btcdecoded/blvm-ui:%s@%s`' "${VER}" "${VER}" "${VER}" "${VER}" "${DIGEST}")"
             PR_URL="$(gh pr create \
               --base main \
               --head "${BRANCH}" \
               --title "chore(umbrel): update Commons Node to ${VER}" \
-              --body "Automated update from [BTCDecoded/blvm-ui v${VER}](https://github.com/BTCDecoded/blvm-ui/releases/tag/v${VER}).
-
-- \`btc-commons-node-view/umbrel-app.yml\`: \`version: \"${VER}\"\`
-- \`btc-commons-node-view/docker-compose.yml\`: \`ghcr.io/btcdecoded/blvm-ui:${VER}@${DIGEST}\`")"
+              --body "${BODY}")"
             echo "Opened PR: ${PR_URL}"
           else
             PR_URL="${EXISTING}"
