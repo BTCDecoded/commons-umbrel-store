@@ -28,11 +28,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.REPO_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Resolve latest BTCDecoded/blvm-ui version and GHCR digest
         id: resolve
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           INPUT_VERSION: ${{ inputs.version }}
           DISPATCH_VERSION: ${{ github.event.client_payload.version }}
           DISPATCH_DIGEST: ${{ github.event.client_payload.digest }}
@@ -91,7 +93,7 @@ jobs:
       - name: Open (and auto-merge if allowed) update PR
         if: steps.resolve.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.REPO_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           VER: ${{ steps.resolve.outputs.version }}
           DIGEST: ${{ steps.resolve.outputs.digest }}
         run: |
@@ -102,7 +104,7 @@ jobs:
           git checkout -B "${BRANCH}"
           git add btc-commons-node-view/umbrel-app.yml btc-commons-node-view/docker-compose.yml
           git commit -m "chore(umbrel): update Commons Node to ${VER}"
-          git push -u origin "${BRANCH}" --force-with-lease
+          git push -u origin "${BRANCH}" --force
 
           EXISTING="$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')"
           if [ -z "${EXISTING}" ]; then
