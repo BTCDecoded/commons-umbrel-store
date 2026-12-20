@@ -3,12 +3,12 @@ id: btc-commons-node-view
 storage:
   dataRoot: data
 category: bitcoin
-name: Commons Node View
-version: "0.2.4"
-tagline: Set up and run a Bitcoin node from one page
+name: Commons Node
+version: "0.2.7"
+tagline: Set up and run a Bitcoin Commons node from one page
 icon: https://raw.githubusercontent.com/BTCDecoded/commons-umbrel-store/main/assets/btc-commons-node-view/icon.svg
 description: >-
-  Commons Node View installs and runs a Bitcoin full node for you, and shows you what it is doing. One download, no
+  Commons Node installs and runs a Bitcoin Commons full node for you, and shows you what it is doing. One download, no
   command line: open the app and a short guided setup walks you through it.
 
 
@@ -49,7 +49,7 @@ description: >-
   - This is early software from Bitcoin Commons. Expect rough edges and report them.
 
 
-  Commons Node View never touches your wallet or funds. Peer locations are country-level and looked up offline on
+  Commons Node never touches your wallet or funds. Peer locations are country-level and looked up offline on
   your Umbrel. IP Geolocation by DB-IP (https://db-ip.com), licensed under CC BY 4.0.
 releaseNotes: >-
   Backups skip each network's chain database. Settings, the installed node program, and logs are still included.
@@ -59,28 +59,14 @@ releaseNotes: >-
   or the app will not start, even if you only use one network.
 
 
-  New: choose, for each network, how much of the chain the node checks fully (assume-valid), so a node catches up
-  much faster.
+  Renamed from Commons Node View to Commons Node (your existing app id, settings, and chain data stay intact).
 
 
-  New: block pruning. "Blocks to keep" lets the node keep only the latest blocks and use far less disk space. The Chain
-  tab and the dashboard show what is stored.
+  New: optional console password auth, live Modules & Mining views, mempool & fee estimates, block inspector,
+  privacy/P2P settings (Tor proxy, max peers, inbound toggle), log filtering, and diagnostics export.
 
 
-  Settings is now split into sub-pages, and the sync display shows the validated height, the sync rate and a hint
-  while the node waits for peers.
-
-
-  The app now checks, before downloading the node, whether the computer can run it (some ARM64 devices with a 16 KB
-  kernel page size cannot). You can still try anyway.
-
-
-  Mainnet P2P port moved to 8334. If you forward port 8333 on your router for this app, change the rule from 8333 to
-  8334. Umbrel's own Bitcoin Node can now run at the same time.
-
-
-  Known limitation: a Raspberry Pi 5 cannot run the current official node release until a build with 16 KB page
-  support exists.
+  Mainnet P2P port uses 8334 so Umbrel's own Bitcoin Node can run alongside Commons Node.
 
 
   Existing installs keep their settings and data.
