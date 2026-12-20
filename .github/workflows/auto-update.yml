@@ -79,6 +79,17 @@ jobs:
             echo "Store version ${CUR_VER} is ahead of blvm-ui ${VER}; keeping the store version."
             WANT_STORE="${CUR_VER}"
           fi
+          # Umbrel offers an update only when umbrel-app.yml version increases.
+          # A store-only bump can make that version equal the next console
+          # release, so pinning a new image must still raise the store version.
+          if [ "${VER}" != "${CUR_TAG}" ] || [ "${DIGEST}" != "${CUR_DIGEST}" ]; then
+            STORE_NEWER="$(printf '%s\n%s\n' "${WANT_STORE}" "${CUR_VER}" | sort -V | tail -n 1)"
+            if [ "${STORE_NEWER}" = "${CUR_VER}" ]; then
+              IFS=. read -r MAJ MIN PAT <<< "${CUR_VER}"
+              WANT_STORE="${MAJ}.${MIN}.$((PAT + 1))"
+              echo "Image pin changed and store version ${CUR_VER} would not increase; bumping store to ${WANT_STORE}."
+            fi
+          fi
           echo "version=${WANT_STORE}" >> "${GITHUB_OUTPUT}"
           if [ "${WANT_STORE}" = "${CUR_VER}" ] && [ "${VER}" = "${CUR_TAG}" ] && [ "${DIGEST}" = "${CUR_DIGEST}" ]; then
             echo "Already up to date."
