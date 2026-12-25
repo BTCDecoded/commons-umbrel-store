@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: bitcoin
 name: Commons Node
-version: "0.2.9"
+version: "0.2.10"
 tagline: Set up and run a Bitcoin Commons node from one page
 icon: https://raw.githubusercontent.com/BTCDecoded/commons-umbrel-store/main/assets/btc-commons-node-view/icon.svg
 description: >-

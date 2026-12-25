@@ -15,7 +15,7 @@ services:
       APP_PORT: 3849
 
   web:
-    image: ghcr.io/btcdecoded/blvm-ui:0.2.8@sha256:47714dac7086cf00dc0bb2c39f1a8981292574fb140141a1b42f8da9daa31341
+    image: ghcr.io/btcdecoded/blvm-ui:0.2.9@sha256:fc8eb5e1199d5f459112ee68572892d99be08419b8cfb5107a932aa110ccd213
     user: "1000:1000"
     init: true
     restart: on-failure
@@ -48,7 +48,7 @@ services:
 
   agent:
     # Same image as web.
-    image: ghcr.io/btcdecoded/blvm-ui:0.2.8@sha256:47714dac7086cf00dc0bb2c39f1a8981292574fb140141a1b42f8da9daa31341
+    image: ghcr.io/btcdecoded/blvm-ui:0.2.9@sha256:fc8eb5e1199d5f459112ee68572892d99be08419b8cfb5107a932aa110ccd213
     command: ["agent", "--root", "/data"]
     user: "1000:1000"
     init: true
